@@ -29,4 +29,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    //SEND  MESSAGES
+    public function sendMessages(){
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    //RECEIVE MESSAGES
+    public function receivedMessages(){
+        return $this->hasMany(Message::class, 'receiver_id');
+    }
 }

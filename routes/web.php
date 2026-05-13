@@ -1,11 +1,9 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/chat', function () {
-    return view('chat.index');
-});
 
 Route::get('/', function () {
     return view('welcome');
@@ -20,6 +18,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    //CHAT ROUTES
+
+    Route::get('/chat',[ChatController::class, 'index'])->name('chat.index');
+
+     // Fetch Messages
+
+    Route::get('/messages/{id}', [ChatController::class, 'fetchMessages']);
+
+    // Send Message
+
+    Route::post('/send-message',[ChatController::class, 'sendMessage']);
+
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

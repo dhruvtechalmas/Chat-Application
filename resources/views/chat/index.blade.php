@@ -5,200 +5,175 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}"> {{-- add for ajax requests --}}
+
+    <meta name="user-id"content="{{ auth()->id() }}"> {{-- add for pusher --}}
 
     <title>Chat Application</title>
 
     <!-- Bootstrap -->
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Custom CSS -->
-         
+
     @vite(['resources/css/chat.css'])
 
 </head>
 
 <body>
 
-<div class="container-fluid p-0">
+    <div class="container-fluid p-0">
 
-    <div class="row g-0 chat-container">
+        <div class="row g-0 chat-container">
 
-        <!-- SIDEBAR -->
+            <!-- SIDEBAR -->
 
-        <div class="col-md-4 col-lg-3 sidebar">
+            <div class="col-md-4 col-lg-3 sidebar">
 
-            <div class="d-flex
+                <div class="d-flex
                         align-items-center
                         justify-content-between
                         p-3
                         border-bottom">
 
-                <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center">
 
-                    <img src="https://i.pravatar.cc/150?img=3"
-                         class="profile-img">
+                        <img src="https://i.pravatar.cc/150?img=3" class="profile-img">
 
-                    <h6 class="ms-2 mb-0">
-                        {{ auth()->user()->name }}
-                    </h6>
+                        <h6 class="ms-2 mb-0">
+                            {{ auth()->user()->name }}
+                        </h6>
+
+                    </div>
+
+                    <div>
+
+                        <i class="bi bi-three-dots-vertical fs-5"></i>
+
+                    </div>
 
                 </div>
 
-                <div>
+                <!-- Search -->
 
-                    <i class="bi bi-three-dots-vertical fs-5"></i>
+                <div class="p-3">
+
+                    <input type="text" class="form-control search-box" placeholder="Search User">
 
                 </div>
 
+                <!-- User List -->
+
+                <div class="user-list">
+
+                    @foreach($users as $user)
+
+                        <div class="d-flex
+                                        align-items-center
+                                        p-3
+                                        border-bottom
+                                        user-item" data-id="{{ $user->id }}" data-name="{{ $user->name }}"
+                            data-image="https://i.pravatar.cc/150?img={{ $user->id }}">
+
+                            <img src="https://i.pravatar.cc/150?img={{ $user->id }}" class="profile-img">
+
+                            <div class="ms-3">
+
+                                <h6 class="mb-0">
+                                    {{ $user->name }}
+                                </h6>
+
+                                <small class="text-success">
+                                    Online
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+
             </div>
 
-            <!-- Search -->
+            <!-- CHAT AREA -->
 
-            <div class="p-3">
+            <div class="col-md-8 col-lg-9 chat-area">
 
-                <input type="text"
-                       class="form-control search-box"
-                       placeholder="Search User">
+                <!-- Header -->
 
-            </div>
-
-            <!-- User List -->
-
-            <div class="user-list">
-
-                <div class="d-flex
+                <div class="chat-header
+                            d-flex
                             align-items-center
-                            p-3
-                            border-bottom
-                            user-item">
+                            justify-content-between
+                            px-4">
 
-                    <img src="https://i.pravatar.cc/150?img=1"
-                         class="profile-img">
+                    <div class="d-flex align-items-center">
 
-                    <div class="ms-3">
+                        <img src="https://i.pravatar.cc/150?img=1" class="profile-img" id="chat-user-image">
 
-                        <h6 class="mb-0">
-                            John Doe
-                        </h6>
+                        <div class="ms-3">
 
-                        <small class="text-success">
-                            Online
-                        </small>
+                            <h6 class="mb-0" id="chat-user-name">
 
-                    </div>
+                                Select User
 
-                </div>
+                            </h6>
 
-            </div>
+                            <small class="text-success">
 
-        </div>
+                                Online
 
-        <!-- CHAT AREA -->
+                            </small>
 
-        <div class="col-md-8 col-lg-9 chat-area">
-
-            <!-- Header -->
-
-            <div class="chat-header
-                        d-flex
-                        align-items-center
-                        justify-content-between
-                        px-4">
-
-                <div class="d-flex align-items-center">
-
-                    <img src="https://i.pravatar.cc/150?img=1"
-                         class="profile-img">
-
-                    <div class="ms-3">
-
-                        <h6 class="mb-0">
-                            John Doe
-                        </h6>
-
-                        <small class="text-success">
-                            Online
-                        </small>
+                        </div>
 
                     </div>
 
                 </div>
 
-                <div>
-
-                    <i class="bi bi-camera-video fs-4 me-3"></i>
-
-                    <i class="bi bi-telephone fs-5 me-3"></i>
-
-                    <i class="bi bi-three-dots-vertical fs-5"></i>
+                <!-- Messages -->
+                <div class="chat-messages" id="chat-messages">
 
                 </div>
+                <!-- Footer -->
 
-            </div>
+                <div class="chat-footer
+                            d-flex
+                            align-items-center
+                            px-3">
 
-            <!-- Messages -->
+                    <input type="hidden" id="receiver_id">
 
-            <div class="chat-messages">
+                    <i class="bi bi-emoji-smile fs-4 me-3"></i>
 
-                <div class="message message-receive">
+                    <i class="bi bi-paperclip fs-4 me-3"></i>
 
-                    Hello 👋
+                    <input type="text" class="form-control" placeholder="Type a message" id="message">
+
+                    <button class="btn btn-success ms-3" id="send-btn">
+
+                        <i class="bi bi-send-fill"></i>
+
+                    </button>
 
                 </div>
+                <!-- Bootstrap JS -->
 
-                <div class="message message-send">
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-                    Hi 😄
+                <!-- Custom JS -->
 
-                </div>
-
-            </div>
-
-            <!-- Footer -->
-
-            <div class="chat-footer
-                        d-flex
-                        align-items-center
-                        px-3">
-
-                <i class="bi bi-emoji-smile fs-4 me-3"></i>
-
-                <i class="bi bi-paperclip fs-4 me-3"></i>
-
-                <input type="text"
-                       class="form-control"
-                       placeholder="Type a message">
-
-                <button class="btn btn-success ms-3">
-
-                    <i class="bi bi-send-fill"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- Bootstrap JS -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Custom JS -->
-
- @vite(['resources/js/chat.js']) 
+                @vite(['resources/js/chat.js'])
 
 </body>
 
