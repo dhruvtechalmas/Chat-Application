@@ -9,7 +9,7 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}"> {{-- add for ajax requests --}}
 
-    <meta name="user-id"content="{{ auth()->id() }}"> {{-- add for pusher --}}
+    <meta name="user-id" content="{{ auth()->id() }}"> {{-- add for pusher --}}
 
     <title>Chat Application</title>
 
@@ -21,9 +21,6 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Custom CSS -->
-
-    @vite(['resources/css/chat.css'])
 
 </head>
 
@@ -76,10 +73,10 @@
                     @foreach($users as $user)
 
                         <div class="d-flex
-                                        align-items-center
-                                        p-3
-                                        border-bottom
-                                        user-item" data-id="{{ $user->id }}" data-name="{{ $user->name }}"
+                                                align-items-center
+                                                p-3
+                                                border-bottom
+                                                user-item" data-id="{{ $user->id }}" data-name="{{ $user->name }}"
                             data-image="https://i.pravatar.cc/150?img={{ $user->id }}">
 
                             <img src="https://i.pravatar.cc/150?img={{ $user->id }}" class="profile-img">
@@ -173,7 +170,13 @@
 
                 <!-- Custom JS -->
 
-                @vite(['resources/js/chat.js'])
+                <script src="bootstrap"></script>
+
+                @vite([
+                    'resources/css/chat.css',
+                    'resources/js/app.js'
+                ])
+
 
 </body>
 

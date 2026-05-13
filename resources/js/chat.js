@@ -4,23 +4,106 @@ import $ from 'jquery';
 
 window.$ = window.jQuery = $;
 
-// Select User
+$(document).ready(function () {
 
-$('.user-item').click(function () {
+    // Select User
 
-    let userId = $(this).data('id');
+    $('.user-item').click(function () {
 
-    let userName = $(this).data('name');
+        $('.user-item').removeClass('active');
 
-    let userImage = $(this).data('image');
+        $(this).addClass('active');
 
-    $('#receiver_id').val(userId);
+        let userId = $(this).data('id');
 
-    $('#chat-user-name').text(userName);
+        let userName = $(this).data('name');
 
-    $('#chat-user-image').attr('src', userImage);
+        let userImage = $(this).data('image');
 
-    loadMessages(userId);
+        // Save Selected User
+
+        localStorage.setItem(
+            'selectedUser',
+            userId
+        );
+
+        $('#receiver_id').val(userId);
+
+        $('#chat-user-name').text(userName);
+
+        $('#chat-user-image').attr('src', userImage);
+
+        loadMessages(userId);
+
+    });
+
+    // Auto Select User After Refresh
+
+    let selectedUser =
+        localStorage.getItem('selectedUser');
+
+    if (selectedUser)
+    {
+        let userItem = $(
+            `.user-item[data-id="${selectedUser}"]`
+        );
+
+        if(userItem.length)
+        {
+            userItem.trigger('click');
+        }
+    }
+
+    // Send Message
+
+    $('#send-btn').click(function () {
+
+        let receiverId = $('#receiver_id').val();
+
+        let message = $('#message').val();
+
+        if (message == '')
+        {
+            return;
+        }
+
+        $.ajax({
+
+            url: '/send-message',
+
+            method: 'POST',
+
+            data: {
+
+                _token:
+                    $('meta[name="csrf-token"]').attr('content'),
+
+                receiver_id: receiverId,
+
+                message: message
+
+            },
+
+            success: function (response)
+            {
+                $('#chat-messages').append(`
+
+                    <div class="message message-send">
+
+                        ${response.message}
+
+                    </div>
+
+                `);
+
+                $('#message').val('');
+
+                scrollToBottom();
+            }
+
+        });
+
+    });
 
 });
 
@@ -65,57 +148,6 @@ function loadMessages(userId)
     });
 }
 
-// Send Message
-
-$('#send-btn').click(function () {
-
-    let receiverId = $('#receiver_id').val();
-
-    let message = $('#message').val();
-
-    if(message == '')
-    {
-        return;
-    }
-
-    $.ajax({
-
-        url: '/send-message',
-
-        method: 'POST',
-
-        data: {
-
-            _token:
-            $('meta[name="csrf-token"]').attr('content'),
-
-            receiver_id: receiverId,
-
-            message: message
-
-        },
-
-        success: function (response)
-        {
-            $('#chat-messages').append(`
-
-                <div class="message message-send">
-
-                    ${response.message}
-
-                </div>
-
-            `);
-
-            $('#message').val('');
-
-            scrollToBottom();
-        }
-
-    });
-
-});
-
 // Auto Scroll
 
 function scrollToBottom()
@@ -127,4 +159,26 @@ function scrollToBottom()
         chatBox.scrollHeight;
 }
 
+// Realtime Listen
 
+window.Echo.private(
+    'chat.' + $('meta[name="user-id"]').attr('content')
+)
+
+.listen('MessageSent', (e) => {
+
+    console.log(e);
+
+    $('#chat-messages').append(`
+
+        <div class="message message-receive">
+
+            ${e.message.message}
+
+        </div>
+
+    `);
+
+    scrollToBottom();
+
+});
